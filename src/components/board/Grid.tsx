@@ -144,7 +144,7 @@ export default function Grid({
               return (
                 <div
                   key={`${i}-${j}`}
-                  className="aspect-60/62 w-16 rounded-[4px] bg-[#1d1f35]/25"
+                  className="aspect-60/62 w-16 rounded-[4px] bg-blue-800/25"
                 />
               );
             }

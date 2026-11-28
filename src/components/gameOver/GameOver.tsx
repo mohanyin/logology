@@ -16,37 +16,37 @@ export default function GameOver() {
 
   return (
     <div className="flex h-full w-full flex-col items-center gap-6 px-4 py-8">
-      <h1 className="font-family-display text-neutral-black text-3xl">
+      <h1 className="font-family-display text-3xl text-neutral-800">
         Out of words
       </h1>
 
-      <p className="text-neutral-x-dark text-center">
+      <p className="text-center text-neutral-600">
         You needed {goal} and finished on {score}.
       </p>
 
       <div className="flex w-full max-w-xs flex-col gap-2">
-        <div className="border-neutral-dark flex items-center justify-between border-b py-2">
-          <span className="text-neutral-x-dark text-sm">Round reached</span>
-          <span className="font-family-display text-neutral-black text-2xl">
+        <div className="flex items-center justify-between border-b border-neutral-400 py-2">
+          <span className="text-sm text-neutral-600">Round reached</span>
+          <span className="font-family-display text-2xl text-neutral-800">
             {round + 1}
           </span>
         </div>
-        <div className="border-neutral-dark flex items-center justify-between border-b py-2">
-          <span className="text-neutral-x-dark text-sm">Final score</span>
-          <span className="font-family-display text-neutral-black text-2xl">
+        <div className="flex items-center justify-between border-b border-neutral-400 py-2">
+          <span className="text-sm text-neutral-600">Final score</span>
+          <span className="font-family-display text-2xl text-neutral-800">
             {score}
           </span>
         </div>
-        <div className="border-neutral-dark flex items-center justify-between border-b py-2">
-          <span className="text-neutral-x-dark text-sm">Words played</span>
-          <span className="font-family-display text-neutral-black text-2xl">
+        <div className="flex items-center justify-between border-b border-neutral-400 py-2">
+          <span className="text-sm text-neutral-600">Words played</span>
+          <span className="font-family-display text-2xl text-neutral-800">
             {playedWords.length}
           </span>
         </div>
       </div>
 
       {playedWords.length > 0 && (
-        <p className="text-neutral-x-dark max-w-xs text-center text-sm tracking-wider uppercase">
+        <p className="max-w-xs text-center text-sm tracking-wider text-neutral-600 uppercase">
           {playedWords.join(" · ")}
         </p>
       )}
@@ -56,7 +56,7 @@ export default function GameOver() {
           restartRun();
           saveRun();
         }}
-        className="bg-green-medium hover:bg-green-dark mt-4 rounded-lg px-8 py-3 text-lg font-bold text-white transition-colors"
+        className="mt-4 rounded-lg bg-green-400 px-8 py-3 text-lg font-bold text-neutral-200 transition-colors hover:bg-green-600"
       >
         Play again
       </button>

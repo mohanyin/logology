@@ -33,13 +33,13 @@ export default function PowerupModal({
       />
 
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="font-family-display text-neutral-white text-2xl">
+        <span className="font-family-display text-2xl text-neutral-200">
           {powerup.name}
         </span>
-        <span className="text-neutral-dark text-[10px] font-semibold tracking-wider uppercase">
+        <span className="text-[10px] font-semibold tracking-wider text-neutral-400 uppercase">
           {powerup.rarity}
         </span>
-        <p className="text-neutral-light text-sm leading-snug">
+        <p className="text-sm leading-snug text-neutral-200">
           {powerup.description}
         </p>
       </div>

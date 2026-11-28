@@ -18,9 +18,9 @@ export default function ScoreHeader() {
   return (
     <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
       <div className="font-family-display flex items-baseline gap-2 text-2xl font-bold">
-        <span className="text-neutral-black">Score: {score}</span>
-        <span className="text-neutral-x-dark">/</span>
-        <span className="text-neutral-black">Goal: {goal}</span>
+        <span className="text-neutral-800">Score: {score}</span>
+        <span className="text-neutral-600">/</span>
+        <span className="text-neutral-800">Goal: {goal}</span>
       </div>
 
       <div className="font-family-display flex items-center gap-2 text-xl font-bold">

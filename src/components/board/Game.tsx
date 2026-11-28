@@ -197,7 +197,7 @@ export default function Game() {
       : null;
 
   return (
-    <div className="text-neutral-white flex flex-col items-center gap-6">
+    <div className="flex flex-col items-center gap-6 text-neutral-200">
       <Scoreboard
         basePoints={totals.basePoints}
         multiplier={totals.multiplier}

@@ -24,7 +24,7 @@ export default function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-neutral-800/70 p-4"
       onClick={onClose}
       role="presentation"
     >
@@ -33,7 +33,7 @@ export default function Modal({
         aria-modal="true"
         aria-label={label}
         onClick={(e) => e.stopPropagation()}
-        className={`bg-neutral-black flex max-h-full w-full flex-col items-center gap-4 rounded-xl border p-6 ${className}`}
+        className={`flex max-h-full w-full flex-col items-center gap-4 rounded-xl border bg-neutral-800 p-6 ${className}`}
       >
         {children}
       </div>

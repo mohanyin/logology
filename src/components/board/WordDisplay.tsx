@@ -4,6 +4,7 @@ interface WordDisplayProps {
   ready: boolean;
 }
 
+// Palette hexes (see app.css): green-600 / neutral-400.
 const VALID_COLOR = "#3c6720";
 const IDLE_COLOR = "#d5c9b4";
 
@@ -33,15 +34,15 @@ export default function WordDisplay({
 
   return (
     <div
-      className="flex min-h-[50px] w-full items-center justify-center gap-3 border-y border-[#d5c9b4] py-2"
+      className="flex min-h-[50px] w-full items-center justify-center gap-3 border-y border-neutral-400 py-2"
       aria-live="polite"
     >
       {!ready ? (
-        <span className="text-neutral-x-dark text-sm">Loading dictionary…</span>
+        <span className="text-sm text-neutral-600">Loading dictionary…</span>
       ) : (
         <>
           <Star isValid={isValid} visible={hasWord} />
-          <span className="font-family-serif text-[24px] font-semibold tracking-[2.4px] text-[#191814] uppercase">
+          <span className="font-family-serif text-[24px] font-semibold tracking-[2.4px] text-neutral-800 uppercase">
             {selectedWord || "\u00A0"}
           </span>
           <Star isValid={isValid} visible={hasWord} />

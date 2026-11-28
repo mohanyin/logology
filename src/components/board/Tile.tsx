@@ -6,13 +6,15 @@ interface TileProps {
   selected?: boolean;
 }
 
+// Palette hexes (see app.css): consonants orange-800/400, vowels green-800/400.
 const CONSONANT = { dark: "#5b2b1b", light: "#eaaa52" };
 const VOWEL = { dark: "#2e391b", light: "#cac955" };
 
 export default function Tile({ letter, points, selected = false }: TileProps) {
   const vowel = isVowel(letter);
   const accent = vowel ? VOWEL : CONSONANT;
-  const borderColor = selected ? "#abe0ff" : "#2f6fa8";
+  // blue-200 when selected, blue-600 at rest.
+  const borderColor = selected ? "#dbf4e7" : "#2f6fa8";
 
   return (
     <svg

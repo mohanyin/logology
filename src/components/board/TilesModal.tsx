@@ -34,7 +34,7 @@ export default function TilesModal({ onClose }: TilesModalProps) {
       className="max-w-sm border-blue-400"
     >
       <div className="flex flex-col items-center gap-1">
-        <span className="font-family-display text-neutral-white text-2xl">
+        <span className="font-family-display text-2xl text-neutral-200">
           {remaining.length} tiles left
         </span>
         <div className="flex gap-1" role="group" aria-label="Sort tiles">
@@ -51,8 +51,8 @@ export default function TilesModal({ onClose }: TilesModalProps) {
               aria-pressed={sort === mode}
               className={`cursor-pointer rounded-full px-3 py-1 text-[10px] font-semibold tracking-wider uppercase transition-colors ${
                 sort === mode
-                  ? "bg-blue-medium text-neutral-white"
-                  : "bg-neutral-black text-neutral-dark border-neutral-x-dark/40 border"
+                  ? "bg-blue-400 text-neutral-200"
+                  : "border border-neutral-600/40 bg-neutral-800 text-neutral-400"
               }`}
             >
               {label}
@@ -62,7 +62,7 @@ export default function TilesModal({ onClose }: TilesModalProps) {
       </div>
 
       {remaining.length === 0 ? (
-        <p className="text-neutral-dark py-6 text-sm">The bag is empty.</p>
+        <p className="py-6 text-sm text-neutral-400">The bag is empty.</p>
       ) : (
         <div className="min-h-0 w-full overflow-y-auto">
           <div className="grid grid-cols-4 justify-items-center gap-2">

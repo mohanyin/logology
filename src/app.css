@@ -3,36 +3,26 @@
 @theme {
   --color-*: initial;
 
-  --color-green-light: #b4fc41;
-  --color-green-medium: #47a312;
-  --color-green-dark: #2b5712;
+  /* The Figma palette: every family in 200/400/600/800 shades. */
   --color-green-200: #fafcaa;
   --color-green-400: #cac955;
   --color-green-600: #3c6720;
+  --color-green-800: #2e391b;
 
-  --color-blue-light: #abe0ff;
-  --color-blue-medium: #1c59af;
-  --color-blue-dark: #122c79;
   --color-blue-200: #dbf4e7;
   --color-blue-400: #92c5e2;
   --color-blue-600: #2f6fa8;
+  --color-blue-800: #1d1f35;
 
-  --color-orange-light: #ffce2c;
-  --color-orange-medium: #a4721b;
-  --color-orange-dark: #723d08;
   --color-orange-200: #fff2b3;
   --color-orange-400: #eaaa52;
   --color-orange-600: #c75e32;
+  --color-orange-800: #5b2b1b;
 
-  --color-neutral-white: #fffef4;
-  --color-neutral-light: #f0eee1;
-  --color-neutral-medium: #e1decb;
-  --color-neutral-dark: #b7b19f;
-  --color-neutral-x-dark: #797462;
-  --color-neutral-black: #333436;
-
-  --color-red-light: #ffc0c1;
-  --color-red-dark: #6e170a;
+  --color-neutral-200: #eeede2;
+  --color-neutral-400: #d5c9b4;
+  --color-neutral-600: #634f3b;
+  --color-neutral-800: #191814;
 
   --font-family-sans: "Barlow Condensed", ui-sans-serif, system-ui, sans-serif;
   --font-family-display: "Pirata One", cursive;

@@ -76,11 +76,11 @@ export default function Shop() {
 
   return (
     <div className="flex h-full w-full flex-col items-center gap-6 px-4 py-8">
-      <h1 className="font-display text-neutral-black text-3xl">Shop</h1>
+      <h1 className="font-display text-3xl text-neutral-800">Shop</h1>
 
       <div className="flex items-center gap-2">
-        <span className="text-orange-medium text-xl font-bold">{gold}g</span>
-        <span className="text-neutral-x-dark text-sm">available</span>
+        <span className="text-xl font-bold text-orange-400">{gold}g</span>
+        <span className="text-sm text-neutral-600">available</span>
       </div>
 
       <PowerupsRow />
@@ -107,7 +107,7 @@ export default function Shop() {
               />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-neutral-white font-bold">
+                  <span className="font-bold text-neutral-200">
                     {powerup.name}
                   </span>
                   <span
@@ -116,7 +116,7 @@ export default function Shop() {
                     {powerup.rarity}
                   </span>
                 </div>
-                <p className="text-neutral-dark text-xs leading-tight">
+                <p className="text-xs leading-tight text-neutral-400">
                   {powerup.description}
                 </p>
               </div>
@@ -125,10 +125,10 @@ export default function Shop() {
                 disabled={!canAfford || alreadyOwned || atCapacity}
                 className={`flex-none rounded-lg px-4 py-2 text-sm font-bold transition-colors ${
                   alreadyOwned
-                    ? "bg-neutral-dark text-neutral-x-dark cursor-not-allowed"
+                    ? "cursor-not-allowed bg-neutral-400 text-neutral-600"
                     : !canAfford || atCapacity
-                      ? "bg-neutral-dark text-neutral-x-dark cursor-not-allowed opacity-50"
-                      : "bg-orange-medium hover:bg-orange-dark cursor-pointer text-white"
+                      ? "cursor-not-allowed bg-neutral-400 text-neutral-600 opacity-50"
+                      : "cursor-pointer bg-orange-400 text-neutral-200 hover:bg-orange-600"
                 }`}
               >
                 {alreadyOwned ? "Owned" : `${powerup.price}g`}

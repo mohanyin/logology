@@ -20,8 +20,9 @@ const colorClasses: Record<
     label: "text-green-200",
     badge: "bg-green-200",
     count: "text-green-600",
-    shadow: "shadow-[0_5px_0_#2b5712,0_8px_10px_rgba(0,0,0,0.3)]",
-    shadowActive: "active:shadow-[0_1px_0_#2b5712,0_3px_6px_rgba(0,0,0,0.3)]",
+    // Hard shadow edge: the family's 800 shade.
+    shadow: "shadow-[0_5px_0_#2e391b,0_8px_10px_rgba(0,0,0,0.3)]",
+    shadowActive: "active:shadow-[0_1px_0_#2e391b,0_3px_6px_rgba(0,0,0,0.3)]",
   },
   orange: {
     surface: "bg-orange-600",
@@ -29,8 +30,8 @@ const colorClasses: Record<
     label: "text-orange-200",
     badge: "bg-orange-200",
     count: "text-orange-600",
-    shadow: "shadow-[0_5px_0_#8b3f1e,0_8px_10px_rgba(0,0,0,0.3)]",
-    shadowActive: "active:shadow-[0_1px_0_#8b3f1e,0_3px_6px_rgba(0,0,0,0.3)]",
+    shadow: "shadow-[0_5px_0_#5b2b1b,0_8px_10px_rgba(0,0,0,0.3)]",
+    shadowActive: "active:shadow-[0_1px_0_#5b2b1b,0_3px_6px_rgba(0,0,0,0.3)]",
   },
   blue: {
     surface: "bg-blue-600",
@@ -38,8 +39,8 @@ const colorClasses: Record<
     label: "text-blue-200",
     badge: "bg-blue-200",
     count: "text-blue-600",
-    shadow: "shadow-[0_5px_0_#1f496e,0_8px_10px_rgba(0,0,0,0.3)]",
-    shadowActive: "active:shadow-[0_1px_0_#1f496e,0_3px_6px_rgba(0,0,0,0.3)]",
+    shadow: "shadow-[0_5px_0_#1d1f35,0_8px_10px_rgba(0,0,0,0.3)]",
+    shadowActive: "active:shadow-[0_1px_0_#1d1f35,0_3px_6px_rgba(0,0,0,0.3)]",
   },
 };
 
