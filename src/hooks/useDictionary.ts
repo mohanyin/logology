@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import initSqlJs, { type Database } from "sql.js";
 
-// sql.js needs the WASM binary — point it at the CDN build matching our version
-const SQL_WASM_URL = "https://sql.js.org/dist/sql-wasm.wasm";
+// sql.js needs the WASM binary — serve the copy that ships with our pinned
+// npm version (copied into public/), so the glue and binary always match.
+// The CDN serves whatever is latest and drifts out of sync.
+const SQL_WASM_URL = "/sql-wasm.wasm";
 
 export type WordData = {
   pos: string[];
