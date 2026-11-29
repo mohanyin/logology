@@ -2,6 +2,7 @@ import { useCallback, useRef } from "react";
 import { type Tile as TileType } from "@/utils/tiles";
 import Button from "@/components/ui/Button";
 import GridCell from "@/components/board/GridCell";
+import SelectionTrace from "@/components/board/SelectionTrace";
 
 function isNeighbor(a: [number, number], b: [number, number]): boolean {
   const dRow = Math.abs(a[0] - b[0]);
@@ -132,19 +133,21 @@ export default function Grid({
   return (
     <>
       <div
-        className="grid touch-none grid-cols-4 gap-4 rounded-lg p-2"
+        className="relative grid touch-none grid-cols-4 gap-4 rounded-lg p-2"
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerLeave={handlePointerUp}
       >
+        {/* Behind the tiles: the zigzag tracing the current selection. */}
+        <SelectionTrace selected={selected} />
         {board.map((row, i) => {
           return row.map((tile, j) => {
             if (tile === null) {
               return (
                 <div
                   key={`${i}-${j}`}
-                  className="aspect-60/62 w-16 rounded-[4px] bg-blue-800/25"
+                  className="relative aspect-60/62 w-16 rounded-[4px] bg-blue-800/25"
                 />
               );
             }

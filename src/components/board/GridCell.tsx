@@ -25,7 +25,7 @@ export default function GridCell({
     <div
       ref={ref}
       data-tile={`${row},${col}`}
-      className="aspect-60/62 w-16 cursor-pointer touch-none select-none"
+      className="relative aspect-60/62 w-16 cursor-pointer touch-none select-none"
     >
       <Tile
         letter={tile.letter}
