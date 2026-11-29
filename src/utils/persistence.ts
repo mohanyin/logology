@@ -1,24 +1,33 @@
 import { getDefaultStore } from "jotai";
 import {
+  addTileOffersAtom,
   boardAtom,
   goldAtom,
   nextTileAtom,
   playedWordsAtom,
   powerupsAtom,
+  removeTileOffersAtom,
   rerollCostAtom,
   roundAtom,
+  roundStopAtom,
   scoreAtom,
   shopOffersAtom,
   shufflesRemainingAtom,
+  tileRemovalsAtom,
   tilesAtom,
   wordsRemainingAtom,
 } from "@/atoms/game";
 import { createPowerup } from "@/powerups/index";
 import type { PowerupState } from "@/types/powerups";
-import { BOARD_TILE_COUNT, GRID_SIZE } from "@/utils/constants";
+import {
+  BETWEEN_ROUND_STOPS,
+  BOARD_TILE_COUNT,
+  GRID_SIZE,
+} from "@/utils/constants";
+import type { AddTileOffer, ScatteredTile } from "@/types/stops";
 import type { Tile } from "@/utils/tiles";
 
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 const STORAGE_KEY = "logology.run";
 
 interface SavedPowerup {
@@ -42,6 +51,14 @@ interface SavedRun {
   powerups: SavedPowerup[];
   shopOffers: string[] | null;
   rerollCost: number;
+  /** Total tiles removed this run; drives the permanent removal price. */
+  tileRemovals: number;
+  /** Add Tile stop offers, if the run was saved there. */
+  addTileOffers: AddTileOffer[] | null;
+  /** Tiles dropped on the Remove Tile stop, if the run was saved there. */
+  removeTileOffers: ScatteredTile[] | null;
+  /** The random stop picked for this between-rounds phase, once past the shop. */
+  roundStop: string | null;
 }
 
 /**
@@ -72,6 +89,10 @@ export function saveRun(): void {
     })),
     shopOffers: offers ? offers.map((p) => p.name) : null,
     rerollCost: store.get(rerollCostAtom),
+    tileRemovals: store.get(tileRemovalsAtom),
+    addTileOffers: store.get(addTileOffersAtom),
+    removeTileOffers: store.get(removeTileOffersAtom),
+    roundStop: store.get(roundStopAtom),
   };
 
   try {
@@ -94,6 +115,22 @@ const isTile = (t: unknown): t is Tile =>
   t !== null &&
   typeof (t as Tile).letter === "string" &&
   Number.isFinite((t as Tile).points);
+
+const isAddTileOffer = (o: unknown): o is AddTileOffer =>
+  typeof o === "object" &&
+  o !== null &&
+  typeof (o as AddTileOffer).id === "string" &&
+  ((o as AddTileOffer).kind === "single" ||
+    (o as AddTileOffer).kind === "bundle") &&
+  Array.isArray((o as AddTileOffer).tiles) &&
+  (o as AddTileOffer).tiles.every(isTile) &&
+  typeof (o as AddTileOffer).taken === "boolean";
+
+const isScatteredTile = (t: unknown): t is ScatteredTile =>
+  isTile(t) &&
+  Number.isFinite((t as ScatteredTile).x) &&
+  Number.isFinite((t as ScatteredTile).y) &&
+  Number.isFinite((t as ScatteredTile).rotate);
 
 function parse(raw: string): SavedRun | null {
   let data: unknown;
@@ -126,7 +163,27 @@ function parse(raw: string): SavedRun | null {
   if (!Array.isArray(run.playedWords)) return null;
   if (!Array.isArray(run.powerups)) return null;
 
-  return run;
+  // New-in-v3 fields normalize here so a save written before an atom existed
+  // still restores with defaults instead of tripping the setters below.
+  const tileRemovals = Number.isFinite(run.tileRemovals) ? run.tileRemovals : 0;
+  const addTileOffers = run.addTileOffers ?? null;
+  const removeTileOffers = run.removeTileOffers ?? null;
+  const roundStop = run.roundStop ?? null;
+
+  if (addTileOffers !== null && !addTileOffers.every(isAddTileOffer)) {
+    return null;
+  }
+  if (removeTileOffers !== null && !removeTileOffers.every(isScatteredTile)) {
+    return null;
+  }
+  if (
+    roundStop !== null &&
+    !BETWEEN_ROUND_STOPS.some((s) => s.id === roundStop)
+  ) {
+    return null;
+  }
+
+  return { ...run, tileRemovals, addTileOffers, removeTileOffers, roundStop };
 }
 
 /**
@@ -184,6 +241,10 @@ export function loadRun(): boolean {
   store.set(powerupsAtom, powerups);
   store.set(shopOffersAtom, run.shopOffers ? offers : null);
   store.set(rerollCostAtom, run.rerollCost);
+  store.set(tileRemovalsAtom, run.tileRemovals);
+  store.set(addTileOffersAtom, run.addTileOffers);
+  store.set(removeTileOffersAtom, run.removeTileOffers);
+  store.set(roundStopAtom, run.roundStop);
 
   const board = [];
   for (let i = 0; i < run.board.length; i += GRID_SIZE) {

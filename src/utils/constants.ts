@@ -23,6 +23,27 @@ export const SHUFFLES_PER_ROUND = 4;
 
 export const MAX_POWERUPS = 8;
 
+/** Add Tile stop: single-tile offers, plus one discounted bundle. */
+export const ADD_TILE_COUNT = 3;
+export const TILE_BUNDLE_SIZE = 3;
+export const TILE_ADD_COST = 3;
+export const TILE_BUNDLE_COST = 7;
+
+/** Remove Tile stop: tiles pulled from the bag for this visit. */
+export const REMOVE_TILE_OFFERS_COUNT = 10;
+/** Removing gets pricier with every removal, for the whole run. */
+export const TILE_REMOVE_BASE_COST = 3;
+export const TILE_REMOVE_COST_INCREASE = 1;
+
+/**
+ * Between-rounds stops, visited after the shop. One is picked per round;
+ * future screens just get appended here.
+ */
+export const BETWEEN_ROUND_STOPS = [
+  { id: "add-tile", path: "/add-tile" },
+  { id: "remove-tile", path: "/remove-tile" },
+] as const;
+
 /** Scoring animation: each step lasts DECAY x the previous, down to MIN. */
 export const SCORE_STEP_BASE_MS = 400;
 export const SCORE_STEP_DECAY = 0.8;

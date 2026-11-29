@@ -1,15 +1,19 @@
 import {
   BASE_GOAL_SCORE,
   BASE_ROUND_COUNT,
+  BETWEEN_ROUND_STOPS,
   BOARD_TILE_COUNT,
   GOLD_PER_REROLL,
   GRID_SIZE,
   SCORE_SCALING_FACTOR,
   SHUFFLES_PER_ROUND,
   STARTING_GOLD,
+  TILE_REMOVE_BASE_COST,
+  TILE_REMOVE_COST_INCREASE,
 } from "@/utils/constants";
 import { atom, getDefaultStore } from "jotai";
 import type { Powerup } from "@/types/powerups";
+import type { AddTileOffer, ScatteredTile } from "@/types/stops";
 import { createStartingTiles, shuffleTiles, type Tile } from "@/utils/tiles";
 import { router } from "@/router";
 
@@ -52,6 +56,24 @@ export const shopOffersAtom = atom<Powerup[] | null>(null);
 /** Price of the next restock. Climbs per reroll, resets each shop visit. */
 export const rerollCostAtom = atom(GOLD_PER_REROLL);
 
+/** Add Tile stop offers for this visit, so a reload cannot reroll them. */
+export const addTileOffersAtom = atom<AddTileOffer[] | null>(null);
+
+/** Tiles dropped on the Remove Tile stop for this visit. */
+export const removeTileOffersAtom = atom<ScatteredTile[] | null>(null);
+
+/** The random stop (after the shop) for this between-rounds phase. */
+export const roundStopAtom = atom<string | null>(null);
+
+/** Total tiles removed this run. Drives the permanent removal price. */
+export const tileRemovalsAtom = atom(0);
+
+/** Price of the next tile removal: climbs with every removal, never resets. */
+export const tileRemovalCostAtom = atom(
+  (get) =>
+    TILE_REMOVE_BASE_COST + TILE_REMOVE_COST_INCREASE * get(tileRemovalsAtom),
+);
+
 const resetRound = () => {
   const store = getDefaultStore();
   store.set(scoreAtom, 0);
@@ -64,6 +86,24 @@ const resetRound = () => {
   store.set(playedWordsAtom, []);
   store.set(shopOffersAtom, null);
   store.set(rerollCostAtom, GOLD_PER_REROLL);
+  store.set(addTileOffersAtom, null);
+  store.set(removeTileOffersAtom, null);
+  store.set(roundStopAtom, null);
+};
+
+/**
+ * Leave the shop for this round's random stop. Picked once per round and
+ * remembered until the next round starts, so back-navigation cannot reroll
+ * a more favorable stop.
+ */
+export const continueToStop = () => {
+  const store = getDefaultStore();
+  const current = store.get(roundStopAtom);
+  const stop =
+    BETWEEN_ROUND_STOPS.find((s) => s.id === current) ??
+    BETWEEN_ROUND_STOPS[Math.floor(Math.random() * BETWEEN_ROUND_STOPS.length)];
+  store.set(roundStopAtom, stop.id);
+  router.navigate({ to: stop.path });
 };
 
 /** Advance to the next round, keeping gold and powerups. */
@@ -81,6 +121,7 @@ export const restartRun = () => {
   store.set(roundAtom, 0);
   store.set(goldAtom, STARTING_GOLD);
   store.set(powerupsAtom, []);
+  store.set(tileRemovalsAtom, 0);
   const tiles = createStartingTiles();
   store.set(tilesAtom, tiles);
   store.set(boardAtom, dealBoard(tiles));

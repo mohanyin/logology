@@ -1,0 +1,134 @@
+import { useCallback, useEffect } from "react";
+import { useAtom } from "jotai";
+import { addTileOffersAtom, goldAtom, tilesAtom } from "@/atoms/game";
+import { saveRun } from "@/utils/persistence";
+import {
+  ADD_TILE_COUNT,
+  TILE_ADD_COST,
+  TILE_BUNDLE_COST,
+  TILE_BUNDLE_SIZE,
+} from "@/utils/constants";
+import { sampleTilesFromConfig } from "@/utils/tiles";
+import type { AddTileOffer } from "@/types/stops";
+import Tile from "@/components/board/Tile";
+import StopShell from "@/components/stops/StopShell";
+
+/** The bundle's saving over buying its tiles one at a time. */
+const BUNDLE_SAVING = TILE_ADD_COST * TILE_BUNDLE_SIZE - TILE_BUNDLE_COST;
+
+function rollOffers(): AddTileOffer[] {
+  const singles: AddTileOffer[] = Array.from(
+    { length: ADD_TILE_COUNT },
+    (_, i) => ({
+      id: `single-${i}`,
+      kind: "single",
+      tiles: sampleTilesFromConfig(1),
+      taken: false,
+    }),
+  );
+  return [
+    ...singles,
+    {
+      id: "bundle",
+      kind: "bundle",
+      tiles: sampleTilesFromConfig(TILE_BUNDLE_SIZE),
+      taken: false,
+    },
+  ];
+}
+
+const offerPrice = (offer: AddTileOffer) =>
+  offer.kind === "bundle" ? TILE_BUNDLE_COST : TILE_ADD_COST;
+
+export default function AddTileStop() {
+  const [offers, setOffers] = useAtom(addTileOffersAtom);
+  const [gold, setGold] = useAtom(goldAtom);
+  const [, setTiles] = useAtom(tilesAtom);
+
+  // Roll once per visit and keep the result in an atom, so a reload shows
+  // the same offers instead of handing out a free reroll.
+  useEffect(() => {
+    if (offers) return;
+    setOffers(rollOffers());
+    saveRun();
+  }, [offers, setOffers]);
+
+  const handleBuy = useCallback(
+    (offer: AddTileOffer) => {
+      const price = offerPrice(offer);
+      if (offer.taken || gold < price) return;
+      setGold((prev) => prev - price);
+      setTiles((prev) => [...prev, ...offer.tiles]);
+      setOffers(
+        (prev) =>
+          prev?.map((o) => (o.id === offer.id ? { ...o, taken: true } : o)) ??
+          prev,
+      );
+      saveRun();
+    },
+    [gold, setGold, setOffers, setTiles],
+  );
+
+  return (
+    <StopShell title="Tile Peddler">
+      <p className="max-w-md text-sm text-neutral-600">
+        Fresh tiles for the bag. The bundle is cheaper, but you take what you're
+        given.
+      </p>
+
+      <div className="grid w-full max-w-md grid-cols-4 gap-3">
+        {(offers ?? []).map((offer) => {
+          const price = offerPrice(offer);
+          const canAfford = gold >= price;
+          const bundle = offer.kind === "bundle";
+
+          return (
+            <div
+              key={offer.id}
+              className="flex flex-col items-center gap-2 rounded-xl border border-neutral-400 bg-neutral-800 p-3"
+            >
+              <div className="flex items-center justify-center gap-1">
+                {offer.tiles.map((tile, i) => (
+                  <div
+                    key={i}
+                    className={bundle ? "w-9" : "w-16"}
+                    style={{
+                      transform: bundle
+                        ? `rotate(${(i - 1) * 9}deg)`
+                        : undefined,
+                    }}
+                  >
+                    <Tile letter={tile.letter} points={tile.points} />
+                  </div>
+                ))}
+              </div>
+
+              <span className="text-[10px] font-semibold tracking-wider text-neutral-600 uppercase">
+                {bundle ? `Bundle · save ${BUNDLE_SAVING}g` : "Tile"}
+              </span>
+
+              <button
+                type="button"
+                onClick={() => handleBuy(offer)}
+                disabled={offer.taken || !canAfford}
+                className={`w-full rounded-lg px-2 py-1.5 text-sm font-bold transition-colors ${
+                  offer.taken
+                    ? "cursor-not-allowed bg-neutral-400 text-neutral-600"
+                    : !canAfford
+                      ? "cursor-not-allowed bg-neutral-400 text-neutral-600 opacity-50"
+                      : "cursor-pointer bg-orange-400 text-neutral-200 hover:bg-orange-600"
+                }`}
+              >
+                {offer.taken
+                  ? "Added"
+                  : bundle
+                    ? `${TILE_ADD_COST * TILE_BUNDLE_SIZE}g → ${price}g`
+                    : `${price}g`}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </StopShell>
+  );
+}

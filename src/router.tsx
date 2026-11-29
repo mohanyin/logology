@@ -7,6 +7,8 @@ import RootLayout from "@/components/layout/RootLayout";
 import PlayingPage from "@/pages/Playing";
 import ShopPage from "@/pages/Shop";
 import GameOverPage from "@/pages/GameOver";
+import AddTileStopPage from "@/pages/AddTileStop";
+import RemoveTileStopPage from "@/pages/RemoveTileStop";
 
 const rootRoute = createRootRoute({
   component: RootLayout,
@@ -30,7 +32,25 @@ const gameOverRoute = createRoute({
   component: GameOverPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, shopRoute, gameOverRoute]);
+const addTileStopRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/add-tile",
+  component: AddTileStopPage,
+});
+
+const removeTileStopRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/remove-tile",
+  component: RemoveTileStopPage,
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  shopRoute,
+  gameOverRoute,
+  addTileStopRoute,
+  removeTileStopRoute,
+]);
 
 export const router = createRouter({ routeTree });
 

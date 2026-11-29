@@ -1,11 +1,11 @@
 import { useCallback, useEffect } from "react";
 import { useAtom } from "jotai";
 import {
+  continueToStop,
   goldAtom,
   powerupsAtom,
   rerollCostAtom,
   shopOffersAtom,
-  startGame,
 } from "@/atoms/game";
 import { saveRun } from "@/utils/persistence";
 import {
@@ -76,7 +76,7 @@ export default function Shop() {
 
   return (
     <div className="flex h-full w-full flex-col items-center gap-6 px-4 py-8">
-      <h1 className="font-display text-3xl text-neutral-800">Shop</h1>
+      <h1 className="font-family-display text-3xl text-neutral-800">Shop</h1>
 
       <div className="flex items-center gap-2">
         <span className="text-xl font-bold text-orange-400">{gold}g</span>
@@ -150,7 +150,7 @@ export default function Shop() {
         <Button
           color="green"
           onClick={() => {
-            startGame();
+            continueToStop();
             saveRun();
           }}
         >

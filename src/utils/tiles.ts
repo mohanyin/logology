@@ -58,3 +58,26 @@ export const shuffleTiles = (tiles: Tile[]): Tile[] => {
   }
   return result;
 };
+
+/** Draws `count` tiles using the starting bag's letter distribution. */
+export function sampleTilesFromConfig(count: number): Tile[] {
+  const pool = Object.entries(STARTING_TILE_CONFIG).flatMap(
+    ([letter, { count: letterCount }]) =>
+      Array<Letter>(letterCount).fill(letter as Letter),
+  );
+  return Array.from({ length: count }, () => {
+    const letter = pool[Math.floor(Math.random() * pool.length)];
+    return { letter, points: STARTING_TILE_CONFIG[letter].points };
+  });
+}
+
+/** Draws `count` tiles without replacement from a bag. */
+export function sampleTilesFromBag(bag: Tile[], count: number): Tile[] {
+  const copy = [...bag];
+  const drawn = Math.min(count, copy.length);
+  for (let i = 0; i < drawn; i++) {
+    const j = i + Math.floor(Math.random() * (copy.length - i));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, drawn);
+}
