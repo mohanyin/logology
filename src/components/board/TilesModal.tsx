@@ -103,7 +103,11 @@ export default function TilesModal({ onClose }: TilesModalProps) {
                 >
                   {section.tiles.map((tile, j) => (
                     <div key={j} className="aspect-60/62 w-14">
-                      <Tile letter={tile.letter} points={tile.points} />
+                      <Tile
+                        letter={tile.letter}
+                        points={tile.points}
+                        material={tile.material}
+                      />
                     </div>
                   ))}
                 </div>

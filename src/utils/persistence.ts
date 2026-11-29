@@ -110,11 +110,15 @@ export function clearRun(): void {
   }
 }
 
+const isMaterial = (m: unknown): m is Tile["material"] =>
+  m === undefined || m === "gilded" || m === "wild";
+
 const isTile = (t: unknown): t is Tile =>
   typeof t === "object" &&
   t !== null &&
   typeof (t as Tile).letter === "string" &&
-  Number.isFinite((t as Tile).points);
+  Number.isFinite((t as Tile).points) &&
+  isMaterial((t as Tile).material);
 
 const isAddTileOffer = (o: unknown): o is AddTileOffer =>
   typeof o === "object" &&

@@ -1,7 +1,14 @@
+import { MATERIAL_SPECIAL_CHANCE } from "@/utils/constants";
+
 export interface Tile {
   letter: string;
   points: number;
+  /** Absent on classic tiles; special materials change looks and scoring. */
+  material?: MaterialId;
 }
+
+/** Special tile materials sold by the tile vendor. */
+export type MaterialId = "gilded" | "wild";
 
 export const VOWELS = new Set(["A", "E", "I", "O", "U"]);
 
@@ -69,6 +76,16 @@ export function sampleTilesFromConfig(count: number): Tile[] {
     const letter = pool[Math.floor(Math.random() * pool.length)];
     return { letter, points: STARTING_TILE_CONFIG[letter].points };
   });
+}
+
+/**
+ * Rolls a special material onto a freshly drawn vendor tile:
+ * MATERIAL_SPECIAL_CHANCE to be special, split evenly between the two.
+ */
+export function rollTileMaterial(tile: Tile): Tile {
+  if (Math.random() >= MATERIAL_SPECIAL_CHANCE) return tile;
+  const material: MaterialId = Math.random() < 0.5 ? "gilded" : "wild";
+  return { ...tile, material };
 }
 
 /** Draws `count` tiles without replacement from a bag. */

@@ -14,14 +14,21 @@ export const GOLD_PER_CHALLENGE = 4;
 export const GOLD_PER_WORD_REMAINING = 1;
 export const GOLD_PER_REROLL = 2;
 export const GOLD_PER_REROLL_INCREASE = 1;
-export const GOLD_PER_TILE_BASE = 1;
-export const GOLD_PER_TILE_IRON = 2;
-export const GOLD_PER_TILE_GOLD = 3;
 
 export const DISCARDS_PER_ROUND = 4;
 export const SHUFFLES_PER_ROUND = 4;
 
 export const MAX_POWERUPS = 8;
+
+/** Chance any one vendor tile rolls a special material. */
+export const MATERIAL_SPECIAL_CHANCE = 0.1;
+
+/** Gilded tiles add this to their natural contribution. */
+export const MATERIAL_GILDED_BONUS = 10;
+
+/** Extra gold over the base tile price, per material. */
+export const MATERIAL_GILDED_COST = 2;
+export const MATERIAL_WILD_COST = 4;
 
 /** Add Tile stop: single-tile offers, plus one discounted bundle. */
 export const ADD_TILE_COUNT = 3;

@@ -8,7 +8,9 @@ import {
   TILE_BUNDLE_COST,
   TILE_BUNDLE_SIZE,
 } from "@/utils/constants";
-import { sampleTilesFromConfig } from "@/utils/tiles";
+import { MATERIALS } from "@/utils/materials";
+import { rollTileMaterial, sampleTilesFromConfig } from "@/utils/tiles";
+import type { Tile as TileType } from "@/utils/tiles";
 import type { AddTileOffer } from "@/types/stops";
 import Tile from "@/components/board/Tile";
 import StopShell from "@/components/stops/StopShell";
@@ -22,7 +24,7 @@ function rollOffers(): AddTileOffer[] {
     (_, i) => ({
       id: `single-${i}`,
       kind: "single",
-      tiles: sampleTilesFromConfig(1),
+      tiles: [rollTileMaterial(sampleTilesFromConfig(1)[0])],
       taken: false,
     }),
   );
@@ -31,14 +33,34 @@ function rollOffers(): AddTileOffer[] {
     {
       id: "bundle",
       kind: "bundle",
-      tiles: sampleTilesFromConfig(TILE_BUNDLE_SIZE),
+      tiles: Array.from({ length: TILE_BUNDLE_SIZE }, () =>
+        rollTileMaterial(sampleTilesFromConfig(1)[0]),
+      ),
       taken: false,
     },
   ];
 }
 
+/** Extra gold a tile's material adds to whatever contains it. */
+const materialAddon = (tile: TileType) =>
+  tile.material ? MATERIALS[tile.material].priceAddon : 0;
+
 const offerPrice = (offer: AddTileOffer) =>
-  offer.kind === "bundle" ? TILE_BUNDLE_COST : TILE_ADD_COST;
+  (offer.kind === "bundle" ? TILE_BUNDLE_COST : TILE_ADD_COST) +
+  offer.tiles.reduce((sum, tile) => sum + materialAddon(tile), 0);
+
+/** What the offer would cost if its tiles were bought one at a time. */
+const offerFullPrice = (offer: AddTileOffer) =>
+  offer.tiles.reduce(
+    (sum, tile) => sum + TILE_ADD_COST + materialAddon(tile),
+    0,
+  );
+
+const offerLabel = (offer: AddTileOffer) => {
+  if (offer.kind === "bundle") return `Bundle · save ${BUNDLE_SAVING}g`;
+  const material = offer.tiles[0].material;
+  return material ? `${MATERIALS[material].label} tile` : "Tile";
+};
 
 export default function AddTileStop() {
   const [offers, setOffers] = useAtom(addTileOffersAtom);
@@ -98,13 +120,17 @@ export default function AddTileStop() {
                         : undefined,
                     }}
                   >
-                    <Tile letter={tile.letter} points={tile.points} />
+                    <Tile
+                      letter={tile.letter}
+                      points={tile.points}
+                      material={tile.material}
+                    />
                   </div>
                 ))}
               </div>
 
               <span className="text-[10px] font-semibold tracking-wider text-neutral-600 uppercase">
-                {bundle ? `Bundle · save ${BUNDLE_SAVING}g` : "Tile"}
+                {offerLabel(offer)}
               </span>
 
               <button
@@ -122,7 +148,7 @@ export default function AddTileStop() {
                 {offer.taken
                   ? "Added"
                   : bundle
-                    ? `${TILE_ADD_COST * TILE_BUNDLE_SIZE}g → ${price}g`
+                    ? `${offerFullPrice(offer)}g → ${price}g`
                     : `${price}g`}
               </button>
             </div>

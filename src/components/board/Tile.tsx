@@ -1,37 +1,58 @@
-import { isVowel } from "@/utils/tiles";
+import { MATERIAL_GILDED_BONUS } from "@/utils/constants";
+import { CLASSIC_BODY_FILL, MATERIALS } from "@/utils/materials";
+import { isVowel, type MaterialId } from "@/utils/tiles";
 
 interface TileProps {
   letter: string;
   points: number;
   selected?: boolean;
+  material?: MaterialId;
 }
 
-// Palette hexes (see app.css): consonants orange-800/400, vowels green-800/400.
+// Badge accents (see app.css): consonants orange-800/400, vowels
+// green-800/400. A material recolors the body, not the badges.
 const CONSONANT = { dark: "#5b2b1b", light: "#eaaa52" };
 const VOWEL = { dark: "#2e391b", light: "#cac955" };
 
-export default function Tile({ letter, points, selected = false }: TileProps) {
+export default function Tile({
+  letter,
+  points,
+  selected = false,
+  material,
+}: TileProps) {
   const vowel = isVowel(letter);
   const accent = vowel ? VOWEL : CONSONANT;
-  // blue-200 when selected, blue-600 at rest.
   const borderColor = selected ? "#dbf4e7" : "#2f6fa8";
+  const bodyFill = material ? MATERIALS[material].bodyFill : CLASSIC_BODY_FILL;
+  const wild = material === "wild";
+
+  // Gilded tiles show the contribution they actually make.
+  const badgeValue =
+    material === "gilded" ? points + MATERIAL_GILDED_BONUS : points;
+
+  const worth =
+    material === "wild"
+      ? `worth ${points} points and ${points} multiplier`
+      : `worth ${badgeValue} ${vowel ? "multiplier" : "points"}`;
 
   return (
     <svg
       viewBox="0 0 60 62"
       className="block h-full w-full"
       role="img"
-      aria-label={`Tile ${letter}, worth ${points} ${vowel ? "multiplier" : "points"}`}
+      aria-label={`Tile ${letter}, ${worth}${
+        material ? `, ${MATERIALS[material].label.toLowerCase()}` : ""
+      }`}
     >
       {/* Tile body */}
-      <rect width="60" height="62" rx="4" fill="#1d1f35" />
+      <rect width="60" height="62" rx="4" fill={bodyFill} />
       <rect
         x="1.5"
         y="1.5"
         width="57"
         height="57"
         rx="2.5"
-        fill="#1d1f35"
+        fill={bodyFill}
         stroke={borderColor}
       />
       <rect
@@ -133,8 +154,8 @@ export default function Tile({ letter, points, selected = false }: TileProps) {
         <path d="M8.66198 29.5774C8.66198 27.5431 6.16221 23.2199 4.66236 24.2372C3.19163 25.2346 5.66223 29.0688 8.66198 29.5774Z" />
         {/* Corner flourishes */}
         <path d="M6.10699 8.33489C4.56182 10.3328 7.83394 11.3318 9.65177 10.8777C9.74268 10.4236 10.4697 9.69711 11.1968 9.6063C11.1968 9.15222 11.2078 8.33487 11.106 7.51753C10.9251 6.06436 8.92465 5.42877 8.19751 6.33693C7.56126 6.06449 6.83401 5.95863 6.37966 6.33694C5.8343 6.79102 5.83431 7.60836 6.10699 8.33489Z" />
-        <path d="M6.10699 51.8764C4.56182 49.8785 7.83394 48.8795 9.65177 49.3336C9.74268 49.7877 10.4697 50.5142 11.1968 50.605C11.1968 51.0591 11.2078 51.8764 11.106 52.6938C10.9251 54.1469 8.92465 54.7825 8.19751 53.8744C7.56126 54.1468 6.83401 54.2527 6.37966 53.8744C5.8343 53.4203 5.83431 52.6029 6.10699 51.8764Z" />
-        <path d="M54.1043 8.33489C55.6494 10.3328 52.3773 11.3318 50.5595 10.8777C50.4686 10.4236 49.7416 9.69711 49.0144 9.6063C49.0144 9.15222 49.0034 8.33487 49.1052 7.51753C49.2862 6.06436 51.2866 5.42877 52.0138 6.33693C52.65 6.06449 53.3773 5.95863 53.8316 6.33694C54.377 6.79102 54.377 7.60836 54.1043 8.33489Z" />
+        <path d="M6.10699 51.8764C4.56182 49.8785 7.83394 48.8795 9.65177 49.3336C9.74268 49.7877 10.4697 50.5142 11.1968 50.605C11.1968 51.0591 11.2075 51.8764 11.106 52.6938C10.9251 54.1469 8.92465 54.7825 8.19751 53.8744C7.56126 54.1468 6.83401 54.2527 6.37966 53.8744C5.8343 53.4203 5.83431 52.6029 6.10699 51.8764Z" />
+        <path d="M54.1043 8.33489C55.6494 10.3328 52.3773 11.3318 50.5595 10.8777C50.4686 10.4236 49.7416 9.69711 49.0144 9.6063C49.0144 9.15222 49.0034 8.33487 49.1052 7.51753C49.2862 6.06436 51.2866 5.42877 52.0138 6.33693C52.65 6.06449 53.3727 5.95863 53.8316 6.33694C54.377 6.79102 54.377 7.60836 54.1043 8.33489Z" />
       </g>
 
       {/* Letter */}
@@ -151,17 +172,18 @@ export default function Tile({ letter, points, selected = false }: TileProps) {
         {letter}
       </text>
 
-      {/* Points badge */}
-      {vowel ? (
-        <>
+      {/* Points badge: the vowel diamond, the consonant hexagon — wild gets
+          both, nudged apart. */}
+      {(vowel || wild) && (
+        <g transform={wild ? "translate(5 0)" : undefined}>
           <rect
             x="47.3766"
             y="36.5273"
             width="15.438"
             height="15.438"
             transform="rotate(45 47.3766 36.5273)"
-            fill={accent.dark}
-            stroke={accent.dark}
+            fill={VOWEL.dark}
+            stroke={VOWEL.dark}
           />
           <rect
             x="47.3766"
@@ -169,37 +191,65 @@ export default function Tile({ letter, points, selected = false }: TileProps) {
             width="15.438"
             height="15.438"
             transform="rotate(45 47.3766 34.9324)"
-            fill={accent.dark}
-            stroke={accent.light}
+            fill={VOWEL.dark}
+            stroke={VOWEL.light}
           />
-        </>
-      ) : (
-        <>
+        </g>
+      )}
+      {(!vowel || wild) && (
+        <g transform={wild ? "translate(-8 0)" : undefined}>
           <path
             d="M54.3848 42.1113L56.208 50.1016L51.0986 56.5098L42.9014 56.5098L37.791 50.1016L39.6143 42.1113L47 38.5537L54.3848 42.1113Z"
-            fill={accent.dark}
-            stroke={accent.dark}
+            fill={CONSONANT.dark}
+            stroke={CONSONANT.dark}
           />
           <path
             d="M54.3848 41.1113L56.208 49.1016L51.0986 55.5098L42.9014 55.5098L37.791 49.1016L39.6143 41.1113L47 37.5537L54.3848 41.1113Z"
-            fill={accent.dark}
-            stroke={accent.light}
+            fill={CONSONANT.dark}
+            stroke={CONSONANT.light}
           />
-        </>
+        </g>
       )}
 
       {/* Points value */}
-      <text
-        x="47"
-        y={vowel ? 46.2 : 47.3}
-        textAnchor="middle"
-        dominantBaseline="central"
-        fontFamily='"Pirata One", cursive'
-        fontSize="13"
-        fill={accent.light}
-      >
-        {points}
-      </text>
+      {wild ? (
+        <>
+          <text
+            x="39"
+            y="47.3"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontFamily='"Pirata One", cursive'
+            fontSize="13"
+            fill={CONSONANT.light}
+          >
+            {points}
+          </text>
+          <text
+            x="52"
+            y="46.2"
+            textAnchor="middle"
+            dominantBaseline="central"
+            fontFamily='"Pirata One", cursive'
+            fontSize="13"
+            fill={VOWEL.light}
+          >
+            {points}
+          </text>
+        </>
+      ) : (
+        <text
+          x="47"
+          y={vowel ? 46.2 : 47.3}
+          textAnchor="middle"
+          dominantBaseline="central"
+          fontFamily='"Pirata One", cursive'
+          fontSize="13"
+          fill={accent.light}
+        >
+          {badgeValue}
+        </text>
+      )}
     </svg>
   );
 }

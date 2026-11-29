@@ -110,7 +110,11 @@ export default function RemoveTileStop() {
               canAfford ? "cursor-pointer" : "cursor-not-allowed opacity-60"
             }`}
           >
-            <Tile letter={drop.letter} points={drop.points} />
+            <Tile
+              letter={drop.letter}
+              points={drop.points}
+              material={drop.material}
+            />
           </button>
         ))}
 

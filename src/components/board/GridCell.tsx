@@ -27,7 +27,12 @@ export default function GridCell({
       data-tile={`${row},${col}`}
       className="aspect-60/62 w-16 cursor-pointer touch-none select-none"
     >
-      <Tile letter={tile.letter} points={tile.points} selected={selected} />
+      <Tile
+        letter={tile.letter}
+        points={tile.points}
+        selected={selected}
+        material={tile.material}
+      />
     </div>
   );
 }

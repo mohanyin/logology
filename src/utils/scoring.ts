@@ -1,6 +1,9 @@
 import type { GameContext, Powerup, PowerupEffect } from "@/types/powerups";
-import { MAX_RETRIGGERS_PER_LETTER } from "@/utils/constants";
-import { isVowel } from "@/utils/tiles";
+import {
+  MAX_RETRIGGERS_PER_LETTER,
+  MATERIAL_GILDED_BONUS,
+} from "@/utils/constants";
+import { isVowel, type MaterialId } from "@/utils/tiles";
 
 export interface ScoreTotals {
   basePoints: number;
@@ -33,7 +36,24 @@ export interface ScoreSequence {
   result: ScoreTotals;
 }
 
-type ScoredTile = { letter: string; points: number };
+type ScoredTile = { letter: string; points: number; material?: MaterialId };
+
+/** What one tile adds to the word's base points and multiplier. */
+export function tileContribution(tile: ScoredTile): {
+  points: number;
+  multiplier: number;
+} {
+  const vowel = isVowel(tile.letter);
+  if (tile.material === "wild") {
+    // Wild counts as both a vowel and a consonant: its points feed both
+    // sides of the word's score.
+    return { points: tile.points, multiplier: tile.points };
+  }
+  const bonus = tile.material === "gilded" ? MATERIAL_GILDED_BONUS : 0;
+  return vowel
+    ? { points: 0, multiplier: tile.points + bonus }
+    : { points: tile.points + bonus, multiplier: 0 };
+}
 
 /**
  * Pure. Tile contributions only — no powerups, no hooks. Safe to call in
@@ -43,8 +63,9 @@ export function previewWord(tiles: ScoredTile[]): ScoreTotals {
   let basePoints = 0;
   let multiplier = 0;
   for (const tile of tiles) {
-    if (isVowel(tile.letter)) multiplier += tile.points;
-    else basePoints += tile.points;
+    const contribution = tileContribution(tile);
+    basePoints += contribution.points;
+    multiplier += contribution.multiplier;
   }
   return { basePoints, multiplier, totalScore: basePoints * multiplier };
 }
@@ -88,12 +109,7 @@ export function buildScoreSequence(
    * onLetterScored left to right. Returns the retriggers this pass granted.
    */
   const scoreLetterOnce = (tile: ScoredTile, index: number): number => {
-    push(
-      { kind: "tile", tileIndex: index },
-      isVowel(tile.letter)
-        ? { multiplier: tile.points }
-        : { points: tile.points },
-    );
+    push({ kind: "tile", tileIndex: index }, tileContribution(tile));
 
     let retriggers = 0;
     for (let p = 0; p < powerups.length; p++) {
