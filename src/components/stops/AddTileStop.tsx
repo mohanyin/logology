@@ -1,18 +1,25 @@
 import { useCallback, useEffect } from "react";
 import { useAtom } from "jotai";
-import { addTileOffersAtom, goldAtom, tilesAtom } from "@/atoms/game";
+import {
+  addTileOffersAtom,
+  goldAtom,
+  peddlerRestockCostAtom,
+  tilesAtom,
+} from "@/atoms/game";
 import { saveRun } from "@/utils/persistence";
 import {
   ADD_TILE_COUNT,
   TILE_ADD_COST,
   TILE_BUNDLE_COST,
   TILE_BUNDLE_SIZE,
+  TILE_RESTOCK_COST_INCREASE,
 } from "@/utils/constants";
 import { MATERIALS } from "@/utils/materials";
 import { rollTileMaterial, sampleTilesFromConfig } from "@/utils/tiles";
 import type { Tile as TileType } from "@/utils/tiles";
 import type { AddTileOffer } from "@/types/stops";
 import Tile from "@/components/board/Tile";
+import Button from "@/components/ui/Button";
 import StopShell from "@/components/stops/StopShell";
 
 /** The bundle's saving over buying its tiles one at a time. */
@@ -66,6 +73,7 @@ export default function AddTileStop() {
   const [offers, setOffers] = useAtom(addTileOffersAtom);
   const [gold, setGold] = useAtom(goldAtom);
   const [, setTiles] = useAtom(tilesAtom);
+  const [restockCost, setRestockCost] = useAtom(peddlerRestockCostAtom);
 
   // Roll once per visit and keep the result in an atom, so a reload shows
   // the same offers instead of handing out a free reroll.
@@ -91,8 +99,29 @@ export default function AddTileStop() {
     [gold, setGold, setOffers, setTiles],
   );
 
+  // Redraw the whole table — taken offers reset, bought tiles stay bought.
+  const handleRestock = useCallback(() => {
+    if (gold < restockCost) return;
+    setGold((prev) => prev - restockCost);
+    setRestockCost((prev) => prev + TILE_RESTOCK_COST_INCREASE);
+    setOffers(rollOffers());
+    saveRun();
+  }, [gold, restockCost, setGold, setOffers, setRestockCost]);
+
   return (
-    <StopShell title="Tile Peddler">
+    <StopShell
+      title="Tile Peddler"
+      actions={
+        <Button
+          color="orange"
+          count={restockCost}
+          onClick={handleRestock}
+          disabled={gold < restockCost}
+        >
+          Restock
+        </Button>
+      }
+    >
       <p className="max-w-md text-sm text-neutral-600">
         Fresh tiles for the bag. The bundle is cheaper, but you take what you're
         given.

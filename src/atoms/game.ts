@@ -10,6 +10,7 @@ import {
   STARTING_GOLD,
   TILE_REMOVE_BASE_COST,
   TILE_REMOVE_COST_INCREASE,
+  TILE_RESTOCK_COST,
 } from "@/utils/constants";
 import { atom, getDefaultStore } from "jotai";
 import type { Powerup } from "@/types/powerups";
@@ -56,6 +57,9 @@ export const shopOffersAtom = atom<Powerup[] | null>(null);
 /** Price of the next restock. Climbs per reroll, resets each shop visit. */
 export const rerollCostAtom = atom(GOLD_PER_REROLL);
 
+/** Price of the peddler's next restock. Resets each visit, like the shop's. */
+export const peddlerRestockCostAtom = atom(TILE_RESTOCK_COST);
+
 /** Add Tile stop offers for this visit, so a reload cannot reroll them. */
 export const addTileOffersAtom = atom<AddTileOffer[] | null>(null);
 
@@ -86,6 +90,7 @@ const resetRound = () => {
   store.set(playedWordsAtom, []);
   store.set(shopOffersAtom, null);
   store.set(rerollCostAtom, GOLD_PER_REROLL);
+  store.set(peddlerRestockCostAtom, TILE_RESTOCK_COST);
   store.set(addTileOffersAtom, null);
   store.set(removeTileOffersAtom, null);
   store.set(roundStopAtom, null);

@@ -7,11 +7,29 @@ import Button from "@/components/ui/Button";
 interface StopShellProps {
   title: string;
   children: ReactNode;
+  /** Extra controls beside Continue, e.g. the peddler's Restock. */
+  actions?: ReactNode;
 }
 
 /** Shared chrome for a between-rounds stop: title, gold, body, continue. */
-export default function StopShell({ title, children }: StopShellProps) {
+export default function StopShell({
+  title,
+  children,
+  actions,
+}: StopShellProps) {
   const [gold] = useAtom(goldAtom);
+
+  const continueButton = (
+    <Button
+      color="green"
+      onClick={() => {
+        startGame();
+        saveRun();
+      }}
+    >
+      Continue
+    </Button>
+  );
 
   return (
     <div className="flex h-full w-full flex-col items-center gap-6 px-4 py-8">
@@ -24,15 +42,14 @@ export default function StopShell({ title, children }: StopShellProps) {
 
       {children}
 
-      <Button
-        color="green"
-        onClick={() => {
-          startGame();
-          saveRun();
-        }}
-      >
-        Continue
-      </Button>
+      {actions ? (
+        <div className="mt-4 flex w-full max-w-md gap-2">
+          {actions}
+          {continueButton}
+        </div>
+      ) : (
+        continueButton
+      )}
     </div>
   );
 }

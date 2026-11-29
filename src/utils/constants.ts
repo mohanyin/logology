@@ -36,6 +36,10 @@ export const TILE_BUNDLE_SIZE = 3;
 export const TILE_ADD_COST = 3;
 export const TILE_BUNDLE_COST = 7;
 
+/** Tile Peddler restock: redraw the whole table. Climbs per use. */
+export const TILE_RESTOCK_COST = 3;
+export const TILE_RESTOCK_COST_INCREASE = 2;
+
 /** Remove Tile stop: tiles pulled from the bag for this visit. */
 export const REMOVE_TILE_OFFERS_COUNT = 10;
 /** Removing gets pricier with every removal, for the whole run. */

@@ -4,6 +4,7 @@ import {
   boardAtom,
   goldAtom,
   nextTileAtom,
+  peddlerRestockCostAtom,
   playedWordsAtom,
   powerupsAtom,
   removeTileOffersAtom,
@@ -23,6 +24,7 @@ import {
   BETWEEN_ROUND_STOPS,
   BOARD_TILE_COUNT,
   GRID_SIZE,
+  TILE_RESTOCK_COST,
 } from "@/utils/constants";
 import type { AddTileOffer, ScatteredTile } from "@/types/stops";
 import type { Tile } from "@/utils/tiles";
@@ -51,6 +53,8 @@ interface SavedRun {
   powerups: SavedPowerup[];
   shopOffers: string[] | null;
   rerollCost: number;
+  /** The peddler's current restock price. */
+  peddlerRestockCost: number;
   /** Total tiles removed this run; drives the permanent removal price. */
   tileRemovals: number;
   /** Add Tile stop offers, if the run was saved there. */
@@ -89,6 +93,7 @@ export function saveRun(): void {
     })),
     shopOffers: offers ? offers.map((p) => p.name) : null,
     rerollCost: store.get(rerollCostAtom),
+    peddlerRestockCost: store.get(peddlerRestockCostAtom),
     tileRemovals: store.get(tileRemovalsAtom),
     addTileOffers: store.get(addTileOffersAtom),
     removeTileOffers: store.get(removeTileOffersAtom),
@@ -173,6 +178,9 @@ function parse(raw: string): SavedRun | null {
   const addTileOffers = run.addTileOffers ?? null;
   const removeTileOffers = run.removeTileOffers ?? null;
   const roundStop = run.roundStop ?? null;
+  const peddlerRestockCost = Number.isFinite(run.peddlerRestockCost)
+    ? run.peddlerRestockCost
+    : TILE_RESTOCK_COST;
 
   if (addTileOffers !== null && !addTileOffers.every(isAddTileOffer)) {
     return null;
@@ -187,7 +195,14 @@ function parse(raw: string): SavedRun | null {
     return null;
   }
 
-  return { ...run, tileRemovals, addTileOffers, removeTileOffers, roundStop };
+  return {
+    ...run,
+    tileRemovals,
+    addTileOffers,
+    removeTileOffers,
+    roundStop,
+    peddlerRestockCost,
+  };
 }
 
 /**
@@ -245,6 +260,7 @@ export function loadRun(): boolean {
   store.set(powerupsAtom, powerups);
   store.set(shopOffersAtom, run.shopOffers ? offers : null);
   store.set(rerollCostAtom, run.rerollCost);
+  store.set(peddlerRestockCostAtom, run.peddlerRestockCost);
   store.set(tileRemovalsAtom, run.tileRemovals);
   store.set(addTileOffersAtom, run.addTileOffers);
   store.set(removeTileOffersAtom, run.removeTileOffers);
